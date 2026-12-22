@@ -18,7 +18,7 @@ namespace SignSecure;
 public sealed class SignSecureClient : IDisposable
 {
     /// <summary>The public semantic version of this SDK.</summary>
-    public const string VERSION = "1.0.0";
+    public const string VERSION = "1.1.0";
 
     /// <summary>The language token used in the User-Agent header.</summary>
     public const string LangId = "dotnet";

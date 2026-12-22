@@ -1,4 +1,4 @@
-# SignSecure C# / .NET SDK for SignPad
+# Sign-Pad C# and .NET SDK by SignSecure
 
 This server-side client targets [REST API v1](https://docs.signpad.signsecure.in/docs/api-reference).
 The default base URL is `https://api.signpad.signsecure.in/api/v1`.
@@ -7,11 +7,13 @@ Set `SIGNSECURE_API_KEY` in the server environment. Use a key issued for the sam
 
 ## Install
 
-Use .NET 8 or later. In your application directory, install [SignSecure from NuGet](https://www.nuget.org/packages/SignSecure/1.0.0).
+Use .NET 8 or later. In your application directory, install [Sign-Pad from NuGet](https://www.nuget.org/packages/SignSecure.Sign-Pad/1.1.0).
 
 ```bash
-dotnet add package SignSecure --version 1.0.0
+dotnet add package SignSecure.Sign-Pad --version 1.1.0
 ```
+
+Upgrading from `SignSecure`? Replace the package reference and keep `using SignSecure;` in your code.
 
 ### Install from source
 
@@ -44,7 +46,7 @@ bound to a single scope. Check `context` for `personal`, `organization` or
 
 ## Send a document
 
-Follow the [full signing example](https://github.com/signsecure/signsecure-dotnet/blob/v1.0.0/examples/FullSigningWorkflow.cs) with a test PDF. Set `SIGNER_EMAIL` to an address you control before running it.
+Follow the [full signing example](https://github.com/signsecure/signsecure-dotnet/blob/v1.1.0/examples/FullSigningWorkflow.cs) with a test PDF. Set `SIGNER_EMAIL` to an address you control before running it.
 Sending can use credits and notify recipients. The upload helper creates a draft,
 then posts the signed form and PDF to storage. Send the draft only after the upload succeeds.
 
@@ -73,11 +75,11 @@ var client = new SignSecureClient(new SignSecureClientOptions
 | `BaseUrl`         | `https://api.signpad.signsecure.in/api/v1`       | Use `SignSecureClientOptions.LocalBaseUrl` for local dev. Trailing slash trimmed. |
 | `Timeout`         | 30 seconds                                | Applies to each individual HTTP attempt. |
 | `MaxRetries`      | 2                                         | Up to 3 total attempts on transient GET failures. |
-| `UserAgentSuffix` | none                                      | Appended to `signsecure-dotnet/1.0.0`. |
+| `UserAgentSuffix` | none                                      | Appended to `signsecure-dotnet/1.1.0`. |
 | `DefaultHeaders`  | none                                      | Applied to API requests. Cannot override `Authorization`. |
 | `HttpClient`      | SDK-owned                                 | Inject your own for testing / custom handlers. |
 
-The public SDK version is available as `SignSecureClient.VERSION` (`"1.0.0"`).
+The public SDK version is available as `SignSecureClient.VERSION` (`"1.1.0"`).
 
 ---
 ## Resources
@@ -205,7 +207,7 @@ before trying again. Keep the API error's `requestId` for support.
 ## Versioning
 
 This SDK follows [Semantic Versioning](https://semver.org). The current version is
-**1.0.0**, exposed as `SignSecureClient.VERSION`. It targets version `v1` of the
+**1.1.0**, exposed as `SignSecureClient.VERSION`. It targets version `v1` of the
 SignSecure REST API. Breaking changes to the public SDK surface will bump the
 major version; new backwards-compatible features bump the minor version; fixes
 bump the patch version. Unrecognized enum values returned by newer API versions
