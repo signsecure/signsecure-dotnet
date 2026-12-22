@@ -7,13 +7,11 @@ Set `SIGNSECURE_API_KEY` in the server environment. Use a key issued for the sam
 
 ## Install
 
-Use .NET 8 or later. Save [SignSecure.1.0.0.nupkg](https://github.com/signsecure/signsecure-dotnet/releases/download/v1.0.0/SignSecure.1.0.0.nupkg) in a local `packages` directory beside your application's project file. In the project directory, run
+Use .NET 8 or later. In your application directory, install [SignSecure from NuGet](https://www.nuget.org/packages/SignSecure/1.0.0).
 
 ```bash
-dotnet add package SignSecure --version 1.0.0 --source ./packages
+dotnet add package SignSecure --version 1.0.0
 ```
-
-Keep that directory available for restores. To restore on another machine, configure a local NuGet source pointing to its copy of the package.
 
 ### Install from source
 
