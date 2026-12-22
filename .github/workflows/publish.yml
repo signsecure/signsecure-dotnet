@@ -1,0 +1,93 @@
+name: SDK CI and NuGet
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Check the release or request approval to publish v1.0.0
+        required: true
+        type: choice
+        default: verify
+        options: [verify, publish]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Manual release runs always test the source of the reviewed package.
+          ref: ${{ github.event_name == 'workflow_dispatch' && '39b954222dcb7cecd2cfb930cbab1c9294a4ca02' || github.sha }}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet run --project tests/SignSecure.Tests.csproj -c Release
+      - run: dotnet build examples/Examples.csproj -c Release
+      - run: dotnet pack SignSecure.csproj -c Release -o dist
+
+  verify:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'signsecure/signsecure-dotnet'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Keep the release checks in this workflow, separate from writable release assets.
+      - &release-files
+        name: Verify the v1.0.0 tag and release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/v1.0.0" --jq .sha)
+          test "$commit" = '39b954222dcb7cecd2cfb930cbab1c9294a4ca02'
+          gh release download v1.0.0 -R "$GITHUB_REPOSITORY" --dir dist \
+            --pattern SignSecure.1.0.0.nupkg \
+            --pattern SignSecure.1.0.0.snupkg
+          cd dist
+          sha256sum --check --strict <<'SUMS'
+          6fc69f5fdc4336038247d56b3e34e10cf659a2c0ea8afd8bd8281aecd35f0bff  SignSecure.1.0.0.nupkg
+          01025a6348705b5517ce08b8a9d836c8b27f3c702c60655a70db94675e8b547d  SignSecure.1.0.0.snupkg
+          SUMS
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build a consumer from the release package
+        run: |
+          dotnet new console --framework net8.0 --no-restore --output consumer
+          dotnet add consumer package SignSecure --version 1.0.0 --source "$PWD/dist"
+          echo 'System.Console.WriteLine(SignSecure.SignSecureClient.VERSION);' > consumer/Program.cs
+          dotnet run --project consumer --no-restore
+
+  publish:
+    needs: [test, verify]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'signsecure/signsecure-dotnet' && inputs.operation == 'publish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: nuget
+    concurrency: nuget-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - *release-files
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '8.0.x'
+      - name: Sign in to NuGet via OIDC
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Push the package and matching symbols
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push dist/SignSecure.1.0.0.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
