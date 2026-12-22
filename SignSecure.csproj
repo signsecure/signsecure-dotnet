@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!-- Package identity -->
+    <PackageId>SignSecure</PackageId>
+    <RootNamespace>SignSecure</RootNamespace>
+    <AssemblyName>SignSecure</AssemblyName>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+
+    <!-- Package metadata -->
+    <Title>SignSecure .NET SDK</Title>
+    <Authors>SignSecure</Authors>
+    <Company>SignSecure</Company>
+    <Product>SignSecure API Client</Product>
+    <Description>Official .NET client library for the SignSecure e-signature REST API. Create envelopes, upload PDFs, add recipients and form fields, send for signing, manage templates, and track credits — with typed models, a typed error hierarchy, automatic retries, and auto-pagination. Zero external dependencies.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Copyright>Copyright (c) SignSecure</Copyright>
+    <PackageProjectUrl>https://github.com/signsecure/signsecure-dotnet</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/signsecure/signsecure-dotnet.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>signsecure;e-signature;esignature;digital-signature;pdf;signing;envelope;api;client;sdk;aadhaar;dsc</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <!-- The SDK library compiles only src/. Examples are a separate, non-packaged project. -->
+  <ItemGroup>
+    <Compile Remove="examples/**/*.cs" />
+    <None Remove="examples/**" />
+    <Compile Remove="tests/**/*.cs" />
+    <None Remove="tests/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="LICENSE" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

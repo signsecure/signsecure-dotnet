@@ -1,0 +1,11 @@
+# Build output
+bin/
+obj/
+
+# NuGet
+*.nupkg
+*.snupkg
+
+# IDE
+.vs/
+*.user
