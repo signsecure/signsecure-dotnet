@@ -26,6 +26,14 @@ public static class Quickstart
                     Name = "Jane Doe",
                     Email = "jane@example.com",
                     Role = RecipientRole.Signer,
+                    // Where the signature goes, in PDF points from the top left.
+                    SignaturePlacement = new CoordinatePlacement
+                    {
+                        Positions = new[]
+                        {
+                            new SignaturePosition { PageNumber = 1, X = 48, Y = 600, Width = 200, Height = 56 },
+                        },
+                    },
                 },
             },
         });

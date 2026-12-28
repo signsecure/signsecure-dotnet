@@ -46,6 +46,7 @@ public sealed class SignSecureTransport : IDisposable
     private readonly IReadOnlyDictionary<string, string> _defaultHeaders;
     private readonly HttpClient _httpClient;
     private readonly bool _ownsHttpClient;
+    private readonly string? _idempotencyKey;
     private readonly Random _random = new();
 
     /// <summary>
@@ -91,6 +92,35 @@ public sealed class SignSecureTransport : IDisposable
             _httpClient = httpClient;
             _ownsHttpClient = false;
         }
+    }
+
+    private SignSecureTransport(SignSecureTransport shared, string idempotencyKey)
+    {
+        _apiKey = shared._apiKey;
+        _baseUrl = shared._baseUrl;
+        _timeout = shared._timeout;
+        _maxRetries = shared._maxRetries;
+        _userAgent = shared._userAgent;
+        _defaultHeaders = shared._defaultHeaders;
+        _httpClient = shared._httpClient;
+        _ownsHttpClient = false;
+        _idempotencyKey = idempotencyKey;
+    }
+
+    /// <summary>
+    /// The same transport, sending <c>Idempotency-Key</c> with every POST. It
+    /// uses this transport's <see cref="HttpClient"/> and does not dispose it.
+    /// </summary>
+    /// <param name="key">1 to 255 letters, digits or symbols, without spaces.</param>
+    /// <exception cref="SignSecureConfigurationException">Thrown when the key is invalid.</exception>
+    public SignSecureTransport WithIdempotencyKey(string key)
+    {
+        if (string.IsNullOrEmpty(key) || key.Length > 255 || key.Any(ch => ch < '!' || ch > '~'))
+        {
+            throw new SignSecureConfigurationException(
+                "An idempotency key must be 1 to 255 letters, digits or symbols, without spaces.");
+        }
+        return new SignSecureTransport(this, key);
     }
 
     /// <summary>
@@ -256,8 +286,15 @@ public sealed class SignSecureTransport : IDisposable
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         request.Headers.TryAddWithoutValidation("User-Agent", _userAgent);
 
+        // The API keeps the answer to a POST only. Other methods are not affected.
+        var idempotencyKey = verb == HttpVerb.Post ? _idempotencyKey : null;
+
         foreach (var header in _defaultHeaders)
         {
+            if (idempotencyKey is not null && header.Key.Equals("Idempotency-Key", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
             if (header.Key.Equals("Authorization", StringComparison.OrdinalIgnoreCase)
                 || header.Key.Equals("X-API-Key", StringComparison.OrdinalIgnoreCase)
                 || (!requiresAuth && header.Key.Equals(WorkspaceHeader, StringComparison.OrdinalIgnoreCase)))
@@ -265,6 +302,11 @@ public sealed class SignSecureTransport : IDisposable
                 continue; // never allow overriding auth
             }
             request.Headers.TryAddWithoutValidation(header.Key, header.Value);
+        }
+
+        if (idempotencyKey is not null)
+        {
+            request.Headers.TryAddWithoutValidation("Idempotency-Key", idempotencyKey);
         }
 
         if (requiresAuth)

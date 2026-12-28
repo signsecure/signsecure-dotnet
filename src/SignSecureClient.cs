@@ -18,7 +18,7 @@ namespace SignSecure;
 public sealed class SignSecureClient : IDisposable
 {
     /// <summary>The public semantic version of this SDK.</summary>
-    public const string VERSION = "1.1.0";
+    public const string VERSION = "1.2.0";
 
     /// <summary>The language token used in the User-Agent header.</summary>
     public const string LangId = "dotnet";
@@ -152,6 +152,40 @@ public sealed class SignSecureClient : IDisposable
         Credits = new CreditsResource(Transport);
         Workflows = new WorkflowsResource(Transport);
     }
+
+    private SignSecureClient(SignSecureClient shared, SignSecureTransport transport)
+    {
+        BaseUrl = shared.BaseUrl;
+        Timeout = shared.Timeout;
+        MaxRetries = shared.MaxRetries;
+        UserAgent = shared.UserAgent;
+        Transport = transport;
+
+        Health = new HealthResource(Transport);
+        Envelopes = new EnvelopesResource(Transport);
+        Recipients = new RecipientsResource(Transport);
+        FormFields = new FormFieldsResource(Transport);
+        Templates = new TemplatesResource(Transport);
+        Credits = new CreditsResource(Transport);
+        Workflows = new WorkflowsResource(Transport);
+    }
+
+    /// <summary>
+    /// A client that sends <c>Idempotency-Key</c> with every POST, so the same
+    /// call can be repeated safely for 24 hours. A repeated request gets the
+    /// first answer and does nothing new. Use one key for one action, such as
+    /// sending one document, and keep it until that action has succeeded.
+    /// </summary>
+    /// <remarks>
+    /// The returned client uses this client's connections. Dispose only the
+    /// original client, after its last use.
+    /// </remarks>
+    /// <example>
+    /// <code>await client.WithIdempotencyKey("order-1042-send").Envelopes.SendAsync(id);</code>
+    /// </example>
+    /// <param name="key">1 to 255 letters, digits or symbols, without spaces.</param>
+    /// <exception cref="SignSecureConfigurationException">Thrown when the key is invalid.</exception>
+    public SignSecureClient WithIdempotencyKey(string key) => new(this, Transport.WithIdempotencyKey(key));
 
     /// <summary>Dispose the underlying transport (and its owned HttpClient, if any).</summary>
     public void Dispose() => Transport.Dispose();

@@ -37,6 +37,14 @@ public sealed record RecipientInput
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public SignatureMethod? SignatureMethod { get; init; }
 
+    /// <summary>
+    /// The methods the signer can choose from, each listed once. Use it with
+    /// <see cref="SignSecure.SignatureMethod.All"/>.
+    /// </summary>
+    [JsonPropertyName("signatureMethods")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<SignatureMethod>? SignatureMethods { get; init; }
+
     /// <summary>How this recipient is verified before signing.</summary>
     [JsonPropertyName("verificationMethod")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -84,6 +92,9 @@ public sealed record Recipient
 
     /// <summary>The signature method assigned to the recipient.</summary>
     [JsonPropertyName("signatureMethod")] public SignatureMethod SignatureMethod { get; init; }
+
+    /// <summary>The methods the recipient can choose from, or <c>null</c> when not limited.</summary>
+    [JsonPropertyName("signatureMethods")] public IReadOnlyList<SignatureMethod>? SignatureMethods { get; init; }
 }
 
 /// <summary>

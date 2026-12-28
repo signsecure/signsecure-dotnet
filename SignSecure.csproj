@@ -12,9 +12,9 @@
     <PackageId>SignSecure.Sign-Pad</PackageId>
     <RootNamespace>SignSecure</RootNamespace>
     <AssemblyName>SignSecure</AssemblyName>
-    <Version>1.1.0</Version>
-    <AssemblyVersion>1.1.0.0</AssemblyVersion>
-    <FileVersion>1.1.0.0</FileVersion>
+    <Version>1.2.0</Version>
+    <AssemblyVersion>1.2.0.0</AssemblyVersion>
+    <FileVersion>1.2.0.0</FileVersion>
 
     <!-- Package metadata -->
     <Title>Sign-Pad SDK for .NET by SignSecure</Title>

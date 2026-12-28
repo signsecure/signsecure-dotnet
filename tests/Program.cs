@@ -2,6 +2,7 @@ using System.Net;
 using SignSecure;
 
 ModelContractTest.Run();
+await IdempotencyTest.RunAsync();
 
 const string workspace = "X-SignSecure-Workspace-Id";
 const string baseUrl = "https://api.example.test/api/v1";

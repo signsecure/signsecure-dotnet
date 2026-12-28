@@ -18,8 +18,8 @@ public abstract record SignaturePlacement
 
 /// <summary>
 /// Text-based signature placement: search for <see cref="SearchText"/> in the PDF
-/// and place the signature relative to it. Valid for <c>electronic</c> and
-/// <c>aadhaar_otp</c> signature methods.
+/// and place the signature relative to it. Valid for <c>electronic</c>,
+/// <c>aadhaar_otp</c> and <c>aadhaar_biometric</c> signature methods.
 /// </summary>
 public sealed record TextPlacement : SignaturePlacement
 {

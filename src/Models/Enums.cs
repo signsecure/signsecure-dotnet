@@ -71,8 +71,14 @@ public enum SignatureMethod
     /// <summary>Aadhaar OTP eSign (supports text or coordinate placement).</summary>
     [EnumMemberValue("aadhaar_otp")] AadhaarOtp,
 
-    /// <summary>Let the signer choose the method at signing time.</summary>
+    /// <summary>
+    /// Let the signer choose the method at signing time. Use
+    /// <see cref="RecipientInput.SignatureMethods"/> to limit the choice.
+    /// </summary>
     [EnumMemberValue("all")] All,
+
+    /// <summary>Aadhaar eSign with a fingerprint or iris device (supports text or coordinate placement).</summary>
+    [EnumMemberValue("aadhaar_biometric")] AadhaarBiometric,
 }
 
 /// <summary>
